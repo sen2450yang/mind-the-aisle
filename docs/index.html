@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="Replay 108 real Qwen seat quotes, inspect the Sentry evidence and edit the theater yourself. A small AI debugging experiment with no booking or login.">
+  <title>Mind the Aisle · An agent debugging lab</title>
+  <link rel="stylesheet" href="screen.css">
+  <script src="solver.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#workbench" class="skip">Skip to the experiment</a>
+  <header>
+    <div class="wrap mast">
+      <div class="brand"><span class="mark" aria-hidden="true"></span> LedgerLensLab</div>
+      <nav aria-label="Page"><a href="#findings">Results</a><a href="#method">Method</a><a href="https://github.com/sen2450yang/mind-the-aisle">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div><p class="kicker">Agent tracing lab <b>/</b> 01</p><h1 id="title">Mind the <em>Aisle.</em></h1></div>
+      <p>Two seats together, under budget. Watch a local model try to quote them, then change what its tool returns.</p>
+    </section>
+    <p id="loading" role="status">Loading the recorded runs…</p>
+    <div id="lab" hidden>
+    <section id="workbench" aria-label="Experiment">
+      <div class="marquee">
+        <div class="theatre-head">
+          <label class="sr" for="show">Select a seating plan</label>
+          <select id="show"></select>
+          <button id="edit" type="button">Edit seats</button>
+        </div>
+        <p id="request"></p>
+        <div class="theatre">
+          <div class="stage"><span>Stage</span></div>
+          <div id="seats" role="group" aria-label="Seat map. Select a seat to start editing its availability."></div>
+          <div class="aisle">Aisle</div>
+        </div>
+        <div class="legend">
+          <span><i class="open"></i>Open</span>
+          <span><i class="taken"></i>Taken</span>
+          <span><i class="wrong"></i>Rejected</span>
+          <span><i class="right"></i>Quoted</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="record">
+          <div class="overline"><span class="dot"></span>Recorded model · Qwen3 1.7B</div>
+          <div class="selectors">
+            <label>Inventory<select id="view"><option value="ledger">40 seats</option><option value="compact">Open by row</option><option value="groups">Valid groups</option></select></label>
+            <label>Prompt<select id="prompt"><option value="example">Example A1, A2</option><option value="swap">Example D9, D10</option><option value="schema">No example</option></select></label>
+          </div>
+          <div class="verdict" role="status" aria-live="polite"><h2 id="decision"></h2><p id="why"></p></div>
+          <div id="steps" aria-label="Attempts"></div>
+          <div class="numbers" aria-label="Run totals">
+            <div><strong id="tokens"></strong><small>Tokens</small></div>
+            <div><strong id="attempts"></strong><small>Model calls</small></div>
+            <div><strong id="duration"></strong><small>Elapsed</small></div>
+          </div>
+          <div class="actions"><button id="play" class="primary">Replay run</button><button id="fix">Try valid groups</button></div>
+        </div>
+        <div id="sandbox" hidden>
+          <div class="overline"><span class="dot manual"></span>Live rule check · No model</div>
+          <div class="selectors">
+            <label>People<select id="party"><option>2</option><option>3</option><option>4</option></select></label>
+            <label>Budget, USD<input id="budget" type="number" min="0" max="999" step="1" inputmode="numeric" required></label>
+          </div>
+          <div class="verdict" role="status"><h2 id="pick"></h2><p id="reason"></p></div>
+          <p class="hint">Select seats to change availability. The solver checks every consecutive group on each side of the aisle. It prefers the front row, then the lowest seat numbers.</p>
+          <div id="choices" aria-label="Available groups"></div>
+          <div class="actions"><button id="back" class="primary">Back to replay</button><button id="reset">Reset plan</button></div>
+        </div>
+      </div>
+    </section>
+    <div id="transcript">
+      <div class="bar">
+        <details id="evidence">
+          <summary>Inspect this run</summary>
+          <div id="raw"></div>
+        </details>
+        <a id="sentry" href="compact.jpg" target="_blank" rel="noopener">Sentry screenshot <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="note">Playback uses recorded model responses and timings. The browser rechecks every quote. Edits run locally and leave the recording untouched.</p>
+    </div>
+    <section id="findings">
+      <p class="kicker">Results <b>/</b> 108 runs</p>
+      <div class="pair"><h2>What changed the answer?</h2>
+      <label>Compare the same prompt<select id="compare"><option value="example">Example A1, A2</option><option value="swap">Example D9, D10</option><option value="schema">No example</option></select></label></div>
+      <p class="sub">Each approach gets the same 12 seating plans. A correct rejection counts only when no legal group exists.</p>
+      <ul class="bars" id="bars"></ul>
+      <p id="takeaway"></p>
+    </section>
+    <section id="method">
+      <p class="kicker">Method <b>/</b> Evidence</p>
+      <h2>Where the model stops.</h2>
+      <div class="explain">
+        <p>The agent receives a fixed party size and budget. It reads one inventory response, proposes seats and gets up to two retries. A separate validator checks every proposal. The agent can never book a seat.</p>
+        <p>In <strong>Valid groups</strong>, code already does the search and sorting. Taking the first group also solves all 12 plans with zero model calls. For this precise request, that’s what we’d ship.</p>
+        <p>One local, greedy pass per combination on an RTX 4090 D. Timings include inference and orchestration after warm-up. No hosted model fee was billed. Power and hardware costs were not measured.</p>
+        <p>LedgerLensLab used Codex to develop the experiment, run it and write the analysis. The data is synthetic. The model calls, rejected quotes and Sentry observations are real.</p>
+      </div>
+      <nav aria-label="Evidence"><a href="runs.json">Run data</a><a href="https://github.com/sen2450yang/mind-the-aisle#reproduce-the-run">Reproduce</a><a href="conversation.jpg">Sentry transcript</a><a href="#title">Back to top ↑</a></nav>
+    </section>
+    </div>
+  </main>
+  <footer class="wrap">LedgerLensLab &nbsp; / &nbsp; December 2026</footer>
+</body>
+</html>
